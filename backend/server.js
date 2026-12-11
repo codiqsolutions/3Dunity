@@ -14,6 +14,7 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 connectDB();
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Body parsers
 app.use(express.json({ limit: '10mb' }));
@@ -25,10 +26,13 @@ app.use(cookieParser());
 app.use(cors({ origin: process.env.CORS_ORIGIN || '*', credentials: true }));
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(
+  '/api',
   rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
-    message: 'Too many requests, please try again later.',
+    max: 1000,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: 'Too many requests, please try again later.' },
   })
 );
 
