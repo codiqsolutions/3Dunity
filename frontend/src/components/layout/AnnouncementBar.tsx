@@ -22,9 +22,9 @@ export const AnnouncementBar: React.FC = () => {
             <ShieldCheck size={13} />
             <span>ISO 9001 Tolerances</span>
           </span>
-          <a href="tel:+18005553386" className="announcement-link">
+          <a href="tel:+918866961005" className="announcement-link">
             <Phone size={13} />
-            <span>Support: +1 (800) 555-3386</span>
+            <span>Support: +91 88669 61005</span>
           </a>
         </div>
       </div>

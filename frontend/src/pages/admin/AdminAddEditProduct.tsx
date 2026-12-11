@@ -87,6 +87,24 @@ export const AdminAddEditProduct: React.FC = () => {
         }
       };
       loadProduct();
+    } else {
+      setFormData({
+        name: "",
+        slug: "",
+        category: categories[0]?._id || "",
+        price: 999,
+        shortDescription: "",
+        description: "",
+        images: [],
+        materials: "PLA, PETG",
+        sizes: "Standard",
+        colours: "White, Black",
+        customizationAvailable: true,
+        featured: false,
+        status: "active",
+      });
+      setImageUrlInput("");
+      setUploadError("");
     }
   }, [id, isEditMode]);
 
@@ -110,30 +128,44 @@ export const AdminAddEditProduct: React.FC = () => {
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    if (files.length === 0) return;
 
     setUploading(true);
     setUploadError("");
     try {
-      const res = await uploadAPI.upload(file, "3dunity/products");
-      const url = res.data?.data?.url || res.data?.url;
-      if (url) {
-        setFormData((prev) => ({ ...prev, images: [...prev.images, url] }));
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const res = await uploadAPI.upload(file, "3dunity/products");
+        const url = res.data?.data?.url || res.data?.url;
+        if (url) {
+          uploadedUrls.push(url);
+        }
+      }
+      if (uploadedUrls.length > 0) {
+        setFormData((prev) => ({
+          ...prev,
+          images: [...prev.images, ...uploadedUrls],
+        }));
       }
     } catch (err: any) {
       setUploadError(
         err.response?.data?.message ||
-          "Image upload failed (Cloudinary not configured). You can paste an image URL directly below."
+          "Image upload failed. Please ensure the backend server is running or paste an image URL below."
       );
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
   const handleAddImageUrl = () => {
-    if (!imageUrlInput.trim()) return;
-    setFormData((prev) => ({ ...prev, images: [...prev.images, imageUrlInput.trim()] }));
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+    setFormData((prev) => ({
+      ...prev,
+      images: prev.images.includes(trimmed) ? prev.images : [...prev.images, trimmed],
+    }));
     setImageUrlInput("");
   };
 
@@ -146,10 +178,25 @@ export const AdminAddEditProduct: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading) {
+      setError("Please wait for the image upload to finish before saving.");
+      return;
+    }
     if (!formData.category) {
       setError("Please select or create a category first");
       return;
     }
+
+    const pendingUrl = imageUrlInput.trim();
+    const finalImages = pendingUrl
+      ? Array.from(new Set([...formData.images, pendingUrl]))
+      : formData.images.filter(Boolean);
+
+    if (finalImages.length === 0) {
+      setError("Please upload at least one product image or enter an image URL before saving.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -163,6 +210,7 @@ export const AdminAddEditProduct: React.FC = () => {
 
     const payload = {
       ...formData,
+      images: finalImages,
       slug: cleanSlug,
       sizes: formData.sizes.split(",").map((s) => s.trim()).filter(Boolean),
       colours: formData.colours.split(",").map((c) => c.trim()).filter(Boolean),
@@ -430,11 +478,12 @@ export const AdminAddEditProduct: React.FC = () => {
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 onChange={handleFileUpload}
                 disabled={uploading}
                 style={{ fontSize: "0.85rem", maxWidth: "100%" }}
               />
-              {uploading && <span style={{ fontSize: "0.85rem", color: "#0084ff" }}>Uploading to Cloudinary...</span>}
+              {uploading && <span style={{ fontSize: "0.85rem", color: "#0084ff", fontWeight: 600 }}>Uploading image(s)...</span>}
             </div>
             {uploadError && <div style={{ color: "#d97706", fontSize: "0.8rem" }}>{uploadError}</div>}
 
@@ -470,8 +519,8 @@ export const AdminAddEditProduct: React.FC = () => {
 
         {/* Action Buttons */}
         <div className="responsive-cta-group">
-          <button type="submit" disabled={loading} className="btn-primary-gradient" style={{ padding: "12px 28px" }}>
-            {loading ? "Saving..." : isEditMode ? "Update Product" : "Save Product to Catalog"} <ArrowRight size={16} />
+          <button type="submit" disabled={loading || uploading} className="btn-primary-gradient" style={{ padding: "12px 28px" }}>
+            {uploading ? "Uploading Image(s)..." : loading ? "Saving..." : isEditMode ? "Update Product" : "Save Product to Catalog"} <ArrowRight size={16} />
           </button>
           <Link to="/admin/products" className="btn-secondary-outline" style={{ padding: "12px 24px" }}>
             Cancel

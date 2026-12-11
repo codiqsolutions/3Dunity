@@ -98,12 +98,16 @@ exports.createProduct = async (req, res) => {
     const existing = await Product.findOne({ slug: cleanSlug });
     const finalSlug = existing ? `${cleanSlug}-${Date.now().toString().slice(-4)}` : cleanSlug;
 
+    const cleanImages = Array.isArray(images)
+      ? images.map((img) => String(img).trim()).filter(Boolean)
+      : [];
+
     const product = new Product({
       name,
       slug: finalSlug,
       description,
       shortDescription,
-      images: Array.isArray(images) ? images : [],
+      images: cleanImages,
       category,
       price: Number(price) || 0,
       sizes: Array.isArray(sizes) ? sizes : [],
@@ -132,6 +136,9 @@ exports.updateProduct = async (req, res) => {
     }
 
     const updateData = { ...req.body };
+    if (Array.isArray(updateData.images)) {
+      updateData.images = updateData.images.map((img) => String(img).trim()).filter(Boolean);
+    }
     if (updateData.slug || updateData.name) {
       updateData.slug = sanitizeSlug(updateData.slug, updateData.name);
     }

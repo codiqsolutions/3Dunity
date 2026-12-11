@@ -141,7 +141,7 @@ export const MobileNavigation: React.FC<MobileNavigationProps> = ({
           </div>
           <div className="mobile-contact-item">
             <Phone size={14} color="var(--color-primary)" />
-            <span>+91 98765 43210</span>
+            <span>+91 88669 61005</span>
           </div>
 
           <div className="mobile-social-row">

@@ -10,7 +10,7 @@ interface WhatsAppButtonProps {
 
 export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   message = "Hello 3D Unity! I am interested in your 3D printing products and custom services.",
-  phoneNumber = import.meta.env.VITE_WHATSAPP_NUMBER || "8128355328",
+  phoneNumber = import.meta.env.VITE_WHATSAPP_NUMBER || "918866961005",
   onOpenWhatsApp,
 }) => {
   const cleanNumber = phoneNumber.replace(/[^0-9]/g, "");

@@ -160,7 +160,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   };
 
   const openWhatsAppWindow = () => {
-    const phone = import.meta.env.VITE_WHATSAPP_NUMBER || "918128355328";
+    const phone = import.meta.env.VITE_WHATSAPP_NUMBER || "918866961005";
     const fullImageUrl = buildPublicUrl(referenceImage);
     const fullProductUrl = buildPublicUrl(defaultProductUrl);
     const lines = [

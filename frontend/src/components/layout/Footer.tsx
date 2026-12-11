@@ -163,9 +163,9 @@ export const Footer: React.FC = () => {
           <div className="footer-col-contact">
             <h4 className="footer-col-title">Contact Us</h4>
             <div className="footer-contact-list">
-              <a href="tel:+919876543210" className="footer-contact-item">
+              <a href="tel:+918866961005" className="footer-contact-item">
                 <Phone size={15} />
-                <span>+91 98765 43210</span>
+                <span>+91 88669 61005</span>
               </a>
               <a href="mailto:3dunity1@gmail.com" className="footer-contact-item">
                 <Mail size={15} />

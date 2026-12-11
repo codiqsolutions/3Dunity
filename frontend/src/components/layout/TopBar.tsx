@@ -10,7 +10,7 @@ export interface TopBarProps {
 export const TopBar: React.FC<TopBarProps> = ({
   location = 'Surat, India',
   email = '3dunity1@gmail.com',
-  phone = '+91 98765 43210',
+  phone = '+91 88669 61005',
 }) => {
   return (
     <div className="top-utility-bar">

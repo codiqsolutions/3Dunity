@@ -7,7 +7,7 @@ const DEFAULT_SETTINGS = {
   tagline: 'Turning Creative Ideas Into 3D Reality',
   email: '3dunity1@gmail.com',
   phone: '+91 88669 61005',
-  whatsappNumber: '918128355328',
+  whatsappNumber: '918866961005',
   address: '215 Apple Square, Yogi Chowk, Surat, Gujarat 395010',
   workingHours: 'Mon - Sat: 10:00 AM - 7:00 PM | Sunday: Closed',
   instagramUrl: 'https://www.instagram.com/3d_unity01?utm_source=qr&cplk=b2F4OWl0d3Nvb2dz',
