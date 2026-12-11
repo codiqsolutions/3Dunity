@@ -71,8 +71,8 @@ export const AdminCategories: React.FC = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: "28px" }}>
-        <h1 style={{ fontSize: "1.8rem", fontWeight: 800, color: "#071328", marginBottom: "4px" }}>
+      <div style={{ marginBottom: "24px" }}>
+        <h1 className="admin-page-title">
           Category Management
         </h1>
         <p style={{ color: "#64748b", fontSize: "0.9rem", margin: 0 }}>
@@ -94,14 +94,8 @@ export const AdminCategories: React.FC = () => {
 
       <div className="row g-4">
         {/* Left: Add Category Form */}
-        <div className="col-lg-4">
-          <div style={{
-            background: "#ffffff",
-            borderRadius: "20px",
-            border: "1px solid #edf2f7",
-            padding: "24px",
-            boxShadow: "var(--card-shadow)",
-          }}>
+        <div className="col-12 col-lg-4">
+          <div className="admin-card">
             <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#071328", marginBottom: "16px" }}>
               Add New Category
             </h3>
@@ -141,7 +135,7 @@ export const AdminCategories: React.FC = () => {
         </div>
 
         {/* Right: Existing Categories List */}
-        <div className="col-lg-8">
+        <div className="col-12 col-lg-8">
           <div style={{
             background: "#ffffff",
             borderRadius: "20px",
@@ -158,37 +152,66 @@ export const AdminCategories: React.FC = () => {
                 No categories found. Add your first category using the form on the left.
               </div>
             ) : (
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
-                <thead>
-                  <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #edf2f7", color: "#64748b", textAlign: "left" }}>
-                    <th style={{ padding: "14px 20px" }}>Category Name</th>
-                    <th style={{ padding: "14px 16px" }}>URL Slug</th>
-                    <th style={{ padding: "14px 20px", textAlign: "right" }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <>
+                {/* Mobile Cards (<768px) */}
+                <div className="d-md-none" style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "12px" }}>
                   {categoriesList.map((c) => (
-                    <tr key={c._id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                      <td style={{ padding: "16px 20px" }}>
-                        <div style={{ fontWeight: 700, color: "#0f172a" }}>{c.name}</div>
-                        <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{c.description || "—"}</div>
-                      </td>
-                      <td style={{ padding: "16px 16px", color: "#0084ff", fontSize: "0.85rem" }}>
-                        /{c.slug}
-                      </td>
-                      <td style={{ padding: "16px 20px", textAlign: "right" }}>
-                        <button
-                          onClick={() => handleDelete(c._id)}
-                          style={{ padding: "6px 8px", borderRadius: "6px", background: "#fee2e2", color: "#dc2626", border: "none", cursor: "pointer" }}
-                          title="Delete category"
-                        >
-                          <Trash size={16} />
-                        </button>
-                      </td>
-                    </tr>
+                    <div key={c._id} style={{ padding: "14px", borderRadius: "14px", border: "1px solid #edf2f7", background: "#f8fafc", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.95rem" }}>{c.name}</div>
+                        <div style={{ fontSize: "0.78rem", color: "#0084ff", marginTop: "2px" }}>/{c.slug}</div>
+                        {c.description && (
+                          <div style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "4px" }}>{c.description}</div>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => handleDelete(c._id)}
+                        aria-label={`Delete ${c.name}`}
+                        style={{ width: "38px", height: "38px", flexShrink: 0, borderRadius: "8px", background: "#fee2e2", color: "#dc2626", border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                        title="Delete category"
+                      >
+                        <Trash size={16} />
+                      </button>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+
+                {/* Desktop & Tablet Table (>=768px) */}
+                <div className="d-none d-md-block" style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem", minWidth: "480px" }}>
+                    <thead>
+                      <tr style={{ background: "#f8fafc", borderBottom: "1.5px solid #edf2f7", color: "#64748b", textAlign: "left" }}>
+                        <th style={{ padding: "14px 20px" }}>Category Name</th>
+                        <th style={{ padding: "14px 16px" }}>URL Slug</th>
+                        <th style={{ padding: "14px 20px", textAlign: "right" }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {categoriesList.map((c) => (
+                        <tr key={c._id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                          <td style={{ padding: "16px 20px" }}>
+                            <div style={{ fontWeight: 700, color: "#0f172a" }}>{c.name}</div>
+                            <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{c.description || "—"}</div>
+                          </td>
+                          <td style={{ padding: "16px 16px", color: "#0084ff", fontSize: "0.85rem" }}>
+                            /{c.slug}
+                          </td>
+                          <td style={{ padding: "16px 20px", textAlign: "right" }}>
+                            <button
+                              onClick={() => handleDelete(c._id)}
+                              aria-label={`Delete ${c.name}`}
+                              style={{ padding: "8px 10px", borderRadius: "8px", background: "#fee2e2", color: "#dc2626", border: "none", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                              title="Delete category"
+                            >
+                              <Trash size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </div>

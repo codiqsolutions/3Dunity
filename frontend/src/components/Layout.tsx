@@ -9,6 +9,13 @@ import { QuoteModal } from "./QuoteModal";
 export interface QuoteModalOptions {
   product?: string;
   image?: string;
+  productUrl?: string;
+  quantity?: number;
+  color?: string;
+  size?: string;
+  price?: number;
+  inquiryType?: string;
+  whatsappMode?: boolean;
 }
 
 export const Layout: React.FC = () => {
@@ -28,12 +35,19 @@ export const Layout: React.FC = () => {
         <Outlet context={{ openQuote: handleOpenQuote }} />
       </main>
       <Footer />
-      <WhatsAppButton />
+      <WhatsAppButton onOpenWhatsApp={() => handleOpenQuote({ whatsappMode: true, inquiryType: "whatsapp" })} />
       <QuoteModal
         isOpen={quoteOpen}
         onClose={() => setQuoteOpen(false)}
         defaultProduct={quoteDefaults.product}
         defaultImage={quoteDefaults.image}
+        defaultProductUrl={quoteDefaults.productUrl}
+        defaultQuantity={quoteDefaults.quantity}
+        defaultColor={quoteDefaults.color}
+        defaultSize={quoteDefaults.size}
+        defaultPrice={quoteDefaults.price}
+        defaultInquiryType={quoteDefaults.inquiryType}
+        whatsappMode={quoteDefaults.whatsappMode}
       />
     </div>
   );

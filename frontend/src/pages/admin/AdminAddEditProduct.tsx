@@ -200,7 +200,7 @@ export const AdminAddEditProduct: React.FC = () => {
         <Link to="/admin/products" style={{ color: "#64748b", fontSize: "0.88rem", textDecoration: "none" }}>
           &larr; Back to Products
         </Link>
-        <h1 style={{ fontSize: "1.8rem", fontWeight: 800, color: "#071328", marginTop: "8px" }}>
+        <h1 className="admin-page-title" style={{ marginTop: "8px" }}>
           {isEditMode ? "Edit Product" : "Add New 3D Product"}
         </h1>
         <p style={{ color: "#64748b", fontSize: "0.9rem", margin: 0 }}>
@@ -220,13 +220,7 @@ export const AdminAddEditProduct: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{
-        background: "#ffffff",
-        borderRadius: "20px",
-        border: "1px solid #edf2f7",
-        padding: "32px",
-        boxShadow: "var(--card-shadow)",
-      }}>
+      <form onSubmit={handleSubmit} className="admin-form-card">
         {/* Name & Slug */}
         <div className="row g-3" style={{ marginBottom: "20px" }}>
           <div className="col-md-6">
@@ -308,7 +302,7 @@ export const AdminAddEditProduct: React.FC = () => {
             <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, color: "#334155", marginBottom: "6px" }}>
               Customization & Highlighting
             </label>
-            <div style={{ display: "flex", gap: "20px", marginTop: "10px" }}>
+            <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", marginTop: "10px" }}>
               <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.85rem", cursor: "pointer" }}>
                 <input
                   type="checkbox"
@@ -432,35 +426,37 @@ export const AdminAddEditProduct: React.FC = () => {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleFileUpload}
                 disabled={uploading}
-                style={{ fontSize: "0.85rem" }}
+                style={{ fontSize: "0.85rem", maxWidth: "100%" }}
               />
               {uploading && <span style={{ fontSize: "0.85rem", color: "#0084ff" }}>Uploading to Cloudinary...</span>}
             </div>
             {uploadError && <div style={{ color: "#d97706", fontSize: "0.8rem" }}>{uploadError}</div>}
 
-            <div style={{ display: "flex", gap: "8px" }}>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               <input
                 type="url"
                 value={imageUrlInput}
                 onChange={(e) => setImageUrlInput(e.target.value)}
                 placeholder="Or paste an image URL directly..."
-                style={{ flex: 1, padding: "8px 12px", borderRadius: "8px", border: "1.5px solid #cbd5e1", fontSize: "0.85rem" }}
+                style={{ flex: "1 1 200px", minWidth: 0, padding: "10px 12px", borderRadius: "8px", border: "1.5px solid #cbd5e1", fontSize: "0.85rem" }}
               />
               <button
                 type="button"
                 onClick={handleAddImageUrl}
+                className="btn-mobile-full"
                 style={{
                   background: "#e0f2fe",
                   color: "#0284c7",
                   border: "none",
                   borderRadius: "8px",
-                  padding: "8px 14px",
+                  padding: "10px 16px",
+                  minHeight: "42px",
                   fontWeight: 600,
                   fontSize: "0.85rem",
                   cursor: "pointer",
@@ -473,7 +469,7 @@ export const AdminAddEditProduct: React.FC = () => {
         </div>
 
         {/* Action Buttons */}
-        <div style={{ display: "flex", gap: "14px" }}>
+        <div className="responsive-cta-group">
           <button type="submit" disabled={loading} className="btn-primary-gradient" style={{ padding: "12px 28px" }}>
             {loading ? "Saving..." : isEditMode ? "Update Product" : "Save Product to Catalog"} <ArrowRight size={16} />
           </button>

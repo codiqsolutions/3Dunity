@@ -7,7 +7,7 @@ const websiteSettingsSchema = new mongoose.Schema(
     tagline: { type: String, default: 'Turning Creative Ideas Into 3D Reality' },
     email: { type: String, default: '3dunity1@gmail.com' },
     phone: { type: String, default: '+91 88669 61005' },
-    whatsappNumber: { type: String, default: '918866961005' },
+    whatsappNumber: { type: String, default: '918128355328' },
     address: { type: String, default: '215 Apple Square, Yogi Chowk, Surat, Gujarat 395010' },
     workingHours: { type: String, default: 'Mon - Sat: 10:00 AM - 7:00 PM | Sunday: Closed' },
     instagramUrl: { type: String, default: 'https://www.instagram.com/3d_unity01?utm_source=qr&cplk=b2F4OWl0d3Nvb2dz' },

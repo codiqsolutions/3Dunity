@@ -10,9 +10,10 @@ import {
   ArrowRight,
   Shield,
 } from "../components/icons";
-import { productsAPI, inquiriesAPI } from "../services/api";
+import { productsAPI } from "../services/api";
 import { SEO } from "../components/SEO";
 import { PRODUCTS } from "../data/mockData";
+import type { QuoteModalOptions } from "../components/Layout";
 
 interface ProductDoc {
   _id: string;
@@ -37,7 +38,7 @@ interface ProductDoc {
 
 export const ProductDetails: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { openQuote } = (useOutletContext<{ openQuote?: () => void }>() || {});
+  const { openQuote } = (useOutletContext<{ openQuote?: (options?: QuoteModalOptions) => void }>() || {});
 
   const [product, setProduct] = useState<ProductDoc | null>(null);
   const [relatedProducts, setRelatedProducts] = useState<ProductDoc[]>([]);
@@ -110,33 +111,33 @@ export const ProductDetails: React.FC = () => {
     ? customColorText.trim() || "Custom Color"
     : "Standard (As Shown)";
 
-  const handleWhatsAppInquiry = async () => {
-    if (!product) return;
-    const phone = "918866961005";
-    const text = encodeURIComponent(
-      `Hello 3D Unity! I would like to inquire/order:\n• Product: ${product.name}\n• Price: ₹${product.price}\n• Color: ${effectiveColor}\n• Selected Size: ${selectedSize}\n• Quantity: ${quantity}\n• URL: ${window.location.href}`
-    );
+  const handleWhatsAppInquiry = () => {
+    if (!product || !openQuote) return;
+    openQuote({
+      product: product.name,
+      image: images[0],
+      productUrl: window.location.href,
+      quantity,
+      color: effectiveColor,
+      size: selectedSize,
+      price: product.price,
+      inquiryType: "whatsapp",
+      whatsappMode: true,
+    });
+  };
 
-    // Auto-record inquiry in database so it immediately arrives in Admin Inquiries page
-    try {
-      await inquiriesAPI.create({
-        name: "WhatsApp Inquiry",
-        phone: "WhatsApp Chat Initiated",
-        email: "",
-        inquiryType: "whatsapp",
-        source: "whatsapp",
-        product: product._id,
-        productName: product.name,
-        preferredColour: effectiveColor,
-        preferredSize: selectedSize,
-        quantity: quantity,
-        message: `Customer clicked "Inquire on WhatsApp" for: ${product.name}\n• Color: ${effectiveColor} | Size: ${selectedSize} | Qty: ${quantity}\n• Product URL: ${window.location.href}`,
-      });
-    } catch (e) {
-      console.warn("Could not auto-log WhatsApp inquiry:", e);
-    }
-
-    window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+  const handleCustomQuote = () => {
+    if (!product || !openQuote) return;
+    openQuote({
+      product: product.name,
+      image: images[0],
+      productUrl: window.location.href,
+      quantity,
+      color: effectiveColor,
+      size: selectedSize,
+      price: product.price,
+      inquiryType: "custom",
+    });
   };
 
   if (loading) {
@@ -395,7 +396,7 @@ export const ProductDetails: React.FC = () => {
             </div>
 
             <button
-              onClick={openQuote}
+              onClick={handleCustomQuote}
               className="btn-secondary-outline w-100"
               style={{ justifyContent: "center", padding: "12px" }}
             >
@@ -515,7 +516,7 @@ export const ProductDetails: React.FC = () => {
               <p style={{ color: "#475569", lineHeight: 1.6, fontSize: "0.95rem" }}>
                 Need a specific size, personalized embossed text, or custom color scheme? We can adapt this 3D model for your exact requirements.
               </p>
-              <button onClick={openQuote} className="btn-primary-gradient" style={{ marginTop: "10px" }}>
+              <button onClick={handleCustomQuote} className="btn-primary-gradient" style={{ marginTop: "10px" }}>
                 Discuss Customization with Designer
               </button>
             </div>

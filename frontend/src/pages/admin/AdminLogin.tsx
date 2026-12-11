@@ -32,16 +32,8 @@ export const AdminLogin: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: "80vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 20px" }}>
-      <div style={{
-        background: "#ffffff",
-        borderRadius: "24px",
-        border: "1px solid #edf2f7",
-        padding: "44px 40px",
-        boxShadow: "var(--card-shadow)",
-        maxWidth: "460px",
-        width: "100%",
-      }}>
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 16px", background: "#f8fafc" }}>
+      <div className="admin-login-card">
         <div style={{ textAlign: "center", marginBottom: "30px" }}>
           <div style={{
             width: "56px",

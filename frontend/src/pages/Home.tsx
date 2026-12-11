@@ -1,7 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Grid,
   Check,
   Layers,
   Truck,
@@ -20,12 +23,39 @@ import { SEO } from "../components/SEO";
 export const Home: React.FC = () => {
   const { openQuote } = (useOutletContext<{ openQuote?: () => void }>() || {});
   const [activeCategory, setActiveCategory] = useState("all");
+  const sliderTrackRef = useRef<HTMLDivElement | null>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const updateSliderButtons = () => {
+    const el = sliderTrackRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    updateSliderButtons();
+    window.addEventListener("resize", updateSliderButtons);
+    return () => window.removeEventListener("resize", updateSliderButtons);
+  }, []);
+
+  const slideCollection = (direction: "prev" | "next") => {
+    const el = sliderTrackRef.current;
+    if (!el) return;
+    const step = Math.max(220, Math.floor(el.clientWidth * 0.7));
+    el.scrollBy({
+      left: direction === "next" ? step : -step,
+      behavior: "smooth",
+    });
+  };
 
   const featuredProducts = PRODUCTS.slice(0, 5);
   const galleryPreview = GALLERY_ITEMS.slice(0, 6);
 
   const getCategoryIcon = (iconName: string) => {
     switch (iconName) {
+      case "Grid": return <Grid size={22} />;
       case "Box": return <Box size={22} />;
       case "Heart": return <Heart size={22} />;
       case "Sparkles": return <Sparkles size={22} />;
@@ -130,7 +160,7 @@ export const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. EXPLORE OUR 3D COLLECTION */}
+      {/* 2. EXPLORE OUR 3D COLLECTION (SLIDER) */}
       <section style={{ padding: "60px 0" }}>
         <div className="unity-container">
           <div className="section-header">
@@ -143,21 +173,50 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          <div className="row g-3 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-7">
-            {CATEGORIES.slice(1, 8).map((cat) => (
-              <div key={cat.id} className="col">
-                <Link
-                  to={`/products?category=${cat.slug}`}
-                  className={`category-pill-card ${activeCategory === cat.slug ? "active" : ""}`}
-                  onClick={() => setActiveCategory(cat.slug)}
-                >
-                  <div className="category-icon-box">
-                    {getCategoryIcon(cat.iconName)}
-                  </div>
-                  <h4 className="category-name">{cat.name}</h4>
-                </Link>
-              </div>
-            ))}
+          <div className="collection-slider-wrapper">
+            <button
+              type="button"
+              onClick={() => slideCollection("prev")}
+              disabled={!canScrollLeft}
+              className="slider-nav-btn slider-side-btn slider-prev"
+              aria-label="Previous categories"
+              title="Previous"
+            >
+              <ChevronLeft size={20} />
+            </button>
+
+            <div
+              ref={sliderTrackRef}
+              onScroll={updateSliderButtons}
+              className="collection-slider-track"
+            >
+              {CATEGORIES.map((cat) => (
+                <div key={cat.id} className="collection-slide-item">
+                  <Link
+                    to={cat.slug === "all" ? "/products" : `/products?category=${cat.slug}`}
+                    className={`category-pill-card ${activeCategory === cat.slug ? "active" : ""}`}
+                    onClick={() => setActiveCategory(cat.slug)}
+                  >
+                    <div className="category-icon-box">
+                      {getCategoryIcon(cat.iconName)}
+                    </div>
+                    <h4 className="category-name">{cat.name}</h4>
+                    <p className="collection-slide-desc">{cat.description}</p>
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => slideCollection("next")}
+              disabled={!canScrollRight}
+              className="slider-nav-btn slider-side-btn slider-next"
+              aria-label="Next categories"
+              title="Next"
+            >
+              <ChevronRight size={20} />
+            </button>
           </div>
         </div>
       </section>

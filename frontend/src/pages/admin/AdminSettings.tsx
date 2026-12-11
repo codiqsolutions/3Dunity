@@ -6,7 +6,7 @@ export const AdminSettings: React.FC = () => {
   const [settings, setSettings] = useState({
     businessName: "3D Unity",
     email: "3dunity1@gmail.com",
-    whatsappNumber: "918866961005",
+    whatsappNumber: "918128355328",
     phone: "+91 88669 61005",
     address: "215 Apple Square, Yogi Chowk, Surat, Gujarat 395010",
     workingHours: "Mon - Sat: 10:00 AM - 7:00 PM | Sunday: Closed",
@@ -66,8 +66,8 @@ export const AdminSettings: React.FC = () => {
 
   return (
     <div style={{ maxWidth: "780px" }}>
-      <div style={{ marginBottom: "28px" }}>
-        <h1 style={{ fontSize: "1.8rem", fontWeight: 800, color: "#071328", marginBottom: "4px" }}>
+      <div style={{ marginBottom: "24px" }}>
+        <h1 className="admin-page-title">
           Website & Business Settings
         </h1>
         <p style={{ color: "#64748b", fontSize: "0.9rem", margin: 0 }}>
@@ -87,13 +87,7 @@ export const AdminSettings: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{
-        background: "#ffffff",
-        borderRadius: "20px",
-        border: "1px solid #edf2f7",
-        padding: "32px",
-        boxShadow: "var(--card-shadow)",
-      }}>
+      <form onSubmit={handleSubmit} className="admin-form-card">
         {/* Business Name & Official Email */}
         <div className="row g-3" style={{ marginBottom: "20px" }}>
           <div className="col-md-6">
@@ -206,7 +200,7 @@ export const AdminSettings: React.FC = () => {
           </div>
         </div>
 
-        <button type="submit" disabled={saving} className="btn-primary-gradient" style={{ padding: "12px 28px" }}>
+        <button type="submit" disabled={saving} className="btn-primary-gradient btn-mobile-full" style={{ padding: "12px 28px" }}>
           {saving ? "Saving..." : "Save & Apply Settings"} <ArrowRight size={16} />
         </button>
       </form>

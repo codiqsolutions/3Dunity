@@ -86,13 +86,35 @@ export const AdminInquiries: React.FC = () => {
     return matchesStatus && matchesChannel && matchesSearch;
   });
 
+  const renderMessageWithLinks = (text: string) => {
+    if (!text) return null;
+    const urlRegex = /(https?:\/\/[^\s"'<>]+)/g;
+    const parts = text.split(urlRegex);
+    return parts.map((part, idx) => {
+      if (/^https?:\/\/[^\s"'<>]+$/i.test(part)) {
+        return (
+          <a
+            key={idx}
+            href={part}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "#0084ff", fontWeight: 600, textDecoration: "underline", wordBreak: "break-all" }}
+          >
+            {part}
+          </a>
+        );
+      }
+      return <React.Fragment key={idx}>{part}</React.Fragment>;
+    });
+  };
+
   return (
     <div>
       {/* Page Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "16px", marginBottom: "28px" }}>
+      <div className="admin-page-header" style={{ alignItems: "flex-start" }}>
         <div>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "4px" }}>
-            <h1 style={{ fontSize: "1.8rem", fontWeight: 800, color: "#071328", margin: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap", marginBottom: "4px" }}>
+            <h1 className="admin-page-title" style={{ margin: 0 }}>
               Customer Inquiries & Quotes
             </h1>
             {newCount > 0 && (
@@ -114,7 +136,7 @@ export const AdminInquiries: React.FC = () => {
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           <span style={{ fontSize: "0.78rem", color: "#64748b", display: "flex", alignItems: "center", gap: "6px" }}>
             <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#10b981", display: "inline-block" }}></span>
             Live (Updated: {lastUpdated})
@@ -127,6 +149,7 @@ export const AdminInquiries: React.FC = () => {
               alignItems: "center",
               gap: "6px",
               padding: "8px 16px",
+              minHeight: "40px",
               borderRadius: "10px",
               border: "1.5px solid #cbd5e1",
               background: "#ffffff",
@@ -143,35 +166,25 @@ export const AdminInquiries: React.FC = () => {
       </div>
 
       {/* Summary Stat Pills */}
-      <div style={{ display: "flex", gap: "14px", flexWrap: "wrap", marginBottom: "20px" }}>
-        <div style={{ background: "#ffffff", padding: "12px 20px", borderRadius: "14px", border: "1px solid #edf2f7", display: "flex", alignItems: "center", gap: "10px" }}>
+      <div className="admin-stat-pills" style={{ display: "flex", gap: "14px", flexWrap: "wrap", marginBottom: "20px" }}>
+        <div style={{ background: "#ffffff", padding: "12px 18px", borderRadius: "14px", border: "1px solid #edf2f7", display: "flex", alignItems: "center", gap: "10px" }}>
           <span style={{ fontSize: "0.82rem", color: "#64748b" }}>Total Inquiries:</span>
           <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "#0f172a" }}>{inquiries.length}</span>
         </div>
-        <div style={{ background: "#ffffff", padding: "12px 20px", borderRadius: "14px", border: "1px solid #edf2f7", display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ background: "#ffffff", padding: "12px 18px", borderRadius: "14px", border: "1px solid #edf2f7", display: "flex", alignItems: "center", gap: "10px" }}>
           <span style={{ fontSize: "0.82rem", color: "#64748b" }}>New / Unread:</span>
           <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "#ef4444" }}>{newCount}</span>
         </div>
-        <div style={{ background: "#f0fdf4", padding: "12px 20px", borderRadius: "14px", border: "1px solid #bbf7d0", display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ background: "#f0fdf4", padding: "12px 18px", borderRadius: "14px", border: "1px solid #bbf7d0", display: "flex", alignItems: "center", gap: "10px" }}>
           <WhatsAppIcon size={18} color="#16a34a" />
-          <span style={{ fontSize: "0.82rem", color: "#166534", fontWeight: 600 }}>WhatsApp Inquiries:</span>
+          <span style={{ fontSize: "0.82rem", color: "#166534", fontWeight: 600 }}>WhatsApp:</span>
           <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "#16a34a" }}>{whatsappCount}</span>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div style={{
-        background: "#ffffff",
-        borderRadius: "16px",
-        border: "1px solid #edf2f7",
-        padding: "16px 20px",
-        marginBottom: "24px",
-        display: "flex",
-        gap: "16px",
-        alignItems: "center",
-        flexWrap: "wrap",
-      }}>
-        <div style={{ position: "relative", flex: 1, minWidth: "240px" }}>
+      <div className="admin-toolbar">
+        <div className="admin-search-wrap">
           <input
             type="text"
             placeholder="Search inquiries by name, phone, product or message..."
@@ -190,7 +203,7 @@ export const AdminInquiries: React.FC = () => {
         </div>
 
         {/* Channel Filter (All / WhatsApp / Forms) */}
-        <div style={{ display: "flex", gap: "6px" }}>
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           {["All", "WhatsApp", "Website Form"].map((ch) => (
             <button
               key={ch}
@@ -253,18 +266,16 @@ export const AdminInquiries: React.FC = () => {
           {filteredInquiries.map((inq) => {
             const isWhatsApp =
               inq.inquiryType === "whatsapp" || inq.source === "whatsapp" || inq.source === "floating-whatsapp";
-            const cleanPhone = inq.phone ? inq.phone.replace(/[^0-9]/g, "") : "";
+            const rawDigits = inq.phone ? inq.phone.replace(/[^0-9]/g, "") : "";
+            const cleanPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
             const hasDirectPhone = cleanPhone.length >= 10;
 
             return (
               <div
                 key={inq._id}
+                className="admin-card"
                 style={{
-                  background: "#ffffff",
-                  borderRadius: "20px",
                   border: inq.status === "new" ? "1.5px solid #fed7aa" : "1px solid #edf2f7",
-                  padding: "24px",
-                  boxShadow: "var(--card-shadow)",
                   position: "relative",
                 }}
               >
@@ -311,12 +322,13 @@ export const AdminInquiries: React.FC = () => {
                   </div>
 
                   {/* Status and Actions */}
-                  <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                  <div className="responsive-cta-group" style={{ gap: "10px" }}>
                     <select
                       value={inq.status}
                       onChange={(e) => updateStatus(inq._id, e.target.value)}
                       style={{
-                        padding: "6px 12px",
+                        padding: "8px 12px",
+                        minHeight: "40px",
                         borderRadius: "8px",
                         border: "1.5px solid #cbd5e1",
                         fontSize: "0.82rem",
@@ -355,6 +367,7 @@ export const AdminInquiries: React.FC = () => {
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="btn-mobile-full"
                         style={{
                           background: "#25d366",
                           color: "#ffffff",
@@ -362,8 +375,10 @@ export const AdminInquiries: React.FC = () => {
                           fontSize: "0.85rem",
                           borderRadius: "8px",
                           padding: "8px 16px",
+                          minHeight: "40px",
                           display: "inline-flex",
                           alignItems: "center",
+                          justifyContent: "center",
                           gap: "6px",
                           textDecoration: "none",
                         }}
@@ -375,6 +390,7 @@ export const AdminInquiries: React.FC = () => {
                         href="https://web.whatsapp.com"
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="btn-mobile-full"
                         style={{
                           background: "#25d366",
                           color: "#ffffff",
@@ -382,8 +398,10 @@ export const AdminInquiries: React.FC = () => {
                           fontSize: "0.85rem",
                           borderRadius: "8px",
                           padding: "8px 16px",
+                          minHeight: "40px",
                           display: "inline-flex",
                           alignItems: "center",
+                          justifyContent: "center",
                           gap: "6px",
                           textDecoration: "none",
                         }}
@@ -419,7 +437,7 @@ export const AdminInquiries: React.FC = () => {
                     )}
                   </div>
                   <p style={{ margin: 0, fontSize: "0.9rem", color: "#475569", lineHeight: 1.6, whiteSpace: "pre-line" }}>
-                    "{inq.message}"
+                    {renderMessageWithLinks(inq.message)}
                   </p>
                 </div>
               </div>

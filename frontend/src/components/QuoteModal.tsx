@@ -7,6 +7,13 @@ interface QuoteModalProps {
   onClose: () => void;
   defaultProduct?: string;
   defaultImage?: string;
+  defaultProductUrl?: string;
+  defaultQuantity?: number;
+  defaultColor?: string;
+  defaultSize?: string;
+  defaultPrice?: number;
+  defaultInquiryType?: string;
+  whatsappMode?: boolean;
 }
 
 export const QuoteModal: React.FC<QuoteModalProps> = ({
@@ -14,15 +21,23 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   onClose,
   defaultProduct = "",
   defaultImage = "",
+  defaultProductUrl = "",
+  defaultQuantity = 1,
+  defaultColor = "",
+  defaultSize = "",
+  defaultPrice,
+  defaultInquiryType = "custom",
+  whatsappMode = false,
 }) => {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
     email: "",
-    inquiryType: "custom",
+    inquiryType: defaultInquiryType || "custom",
     product: defaultProduct,
-    material: "PLA",
-    quantity: 1,
+    material: defaultColor || "PLA",
+    size: defaultSize || "Standard",
+    quantity: defaultQuantity || 1,
     message: defaultProduct ? `Hi, I am interested in custom order for ${defaultProduct}.` : "",
   });
   const [referenceImage, setReferenceImage] = useState(defaultImage);
@@ -35,87 +50,143 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
       setSubmitted(false);
       setError("");
       setReferenceImage(defaultImage);
+      const specParts = [
+        defaultPrice ? `Price: ₹${defaultPrice}` : "",
+        defaultColor ? `Color: ${defaultColor}` : "",
+        defaultSize ? `Size: ${defaultSize}` : "",
+        defaultQuantity ? `Qty: ${defaultQuantity}` : "",
+      ].filter(Boolean);
       setFormData((prev) => ({
         ...prev,
+        inquiryType: defaultInquiryType || (whatsappMode ? "whatsapp" : "custom"),
         product: defaultProduct,
+        material: defaultColor || prev.material || "PLA",
+        size: defaultSize || "Standard",
+        quantity: defaultQuantity || 1,
         message: defaultProduct
-          ? `Hi, I am interested in ordering a similar creation to "${defaultProduct}".`
+          ? `Hi, I am interested in "${defaultProduct}"${specParts.length ? ` (${specParts.join(" | ")})` : ""}.`
           : "",
       }));
     }
-  }, [isOpen, defaultProduct, defaultImage]);
+  }, [isOpen, defaultProduct, defaultImage, defaultQuantity, defaultColor, defaultSize, defaultPrice, defaultInquiryType, whatsappMode]);
 
   if (!isOpen) return null;
 
-  const getFullImageUrl = (imgPath: string) => {
-    if (!imgPath) return "";
-    if (/^https?:\/\//i.test(imgPath)) return imgPath;
-    const normalized = imgPath.startsWith("/") ? imgPath : `/${imgPath}`;
-    return `${window.location.origin}${normalized}`;
+  const buildPublicUrl = (pathOrUrl: string) => {
+    if (!pathOrUrl) return "";
+    const siteOrigin = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/+$/, "");
+    if (/^https?:\/\//i.test(pathOrUrl)) {
+      try {
+        const parsed = new URL(pathOrUrl);
+        if (import.meta.env.VITE_SITE_URL) {
+          return encodeURI(`${siteOrigin}${parsed.pathname}${parsed.search}`);
+        }
+        return encodeURI(pathOrUrl);
+      } catch {
+        return encodeURI(pathOrUrl);
+      }
+    }
+    const normalized = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+    return encodeURI(`${siteOrigin}${normalized}`);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateContactFields = () => {
+    if (formData.name.trim().length < 2) {
+      setError("Please enter your full name before proceeding.");
+      return false;
+    }
+    const phoneDigits = formData.phone.replace(/[^0-9]/g, "");
+    if (phoneDigits.length < 10) {
+      setError("Please enter a valid 10-digit mobile / WhatsApp number.");
+      return false;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email.trim())) {
+      setError("Please enter a valid email address.");
+      return false;
+    }
+    return true;
+  };
+
+  const handleSaveInquiry = async (asWhatsapp = false) => {
+    if (!validateContactFields()) return false;
     setLoading(true);
     setError("");
-    const fullImageUrl = getFullImageUrl(referenceImage);
+    const fullImageUrl = buildPublicUrl(referenceImage);
+    const fullProductUrl = buildPublicUrl(defaultProductUrl);
+    const baseMsg =
+      formData.message ||
+      (asWhatsapp ? "Customer requested WhatsApp inquiry." : "Custom quote inquiry.");
+    const fullMessage = fullProductUrl
+      ? `${baseMsg}\n\nProduct Link:\n${fullProductUrl}`
+      : baseMsg;
     try {
       await inquiriesAPI.create({
-        name: formData.name,
-        phone: formData.phone,
-        email: formData.email,
-        inquiryType: formData.inquiryType,
-        productName: formData.product,
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        email: formData.email.trim(),
+        inquiryType: asWhatsapp ? "whatsapp" : formData.inquiryType,
+        source: asWhatsapp ? "whatsapp" : "website",
+        productName: formData.product || (asWhatsapp ? "WhatsApp Inquiry" : "Custom Quote"),
         preferredColour: formData.material,
+        preferredSize: formData.size,
         quantity: Number(formData.quantity) || 1,
-        message: formData.message,
+        message: fullMessage,
         referenceImage: fullImageUrl,
       });
-      setSubmitted(true);
+      return true;
     } catch (err: any) {
-      setError(err.response?.data?.message || "Failed to submit quote request. You can also chat directly on WhatsApp.");
+      setError(err.response?.data?.message || "Failed to submit inquiry. Please check your connection and try again.");
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
-  const handleWhatsAppDirect = async () => {
-    const phone = import.meta.env.VITE_WHATSAPP_NUMBER || "918866961005";
-    const fullImageUrl = getFullImageUrl(referenceImage);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (whatsappMode) {
+      await handleWhatsAppDirect(false);
+      return;
+    }
+    const ok = await handleSaveInquiry(false);
+    if (ok) {
+      setSubmitted(true);
+    }
+  };
+
+  const openWhatsAppWindow = () => {
+    const phone = import.meta.env.VITE_WHATSAPP_NUMBER || "918128355328";
+    const fullImageUrl = buildPublicUrl(referenceImage);
+    const fullProductUrl = buildPublicUrl(defaultProductUrl);
     const lines = [
-      "Hello 3D Unity! I want a quote for:",
-      `• Name: ${formData.name || "Customer"}`,
-      formData.product ? `• Product: ${formData.product}` : "",
-      `• Type: ${formData.inquiryType}`,
-      `• Material: ${formData.material}`,
-      `• Qty: ${formData.quantity}`,
-      `• Details: ${formData.message || "Custom 3D requirement"}`,
-      fullImageUrl ? `• Reference Image: ${fullImageUrl}` : "",
+      "Hello 3D Unity! I would like to inquire:",
+      `Name: ${formData.name.trim()}`,
+      `Mobile: ${formData.phone.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      formData.product ? `Product: ${formData.product}` : "",
+      defaultPrice ? `Price: ₹${defaultPrice}` : "",
+      `Color / Material: ${formData.material}`,
+      formData.size ? `Size: ${formData.size}` : "",
+      `Qty: ${formData.quantity}`,
+      `Details: ${formData.message || "Custom 3D requirement"}`,
+      fullProductUrl ? `\nProduct Link:\n${fullProductUrl}` : "",
+      fullImageUrl ? `\nReference Image:\n${fullImageUrl}` : "",
     ].filter(Boolean);
     const text = encodeURIComponent(lines.join("\n"));
-
-    // Auto-record inquiry in database so it arrives in Admin Inquiries page
-    try {
-      await inquiriesAPI.create({
-        name: formData.name || "WhatsApp Quote Visitor",
-        phone: formData.phone || "WhatsApp Direct Chat",
-        email: formData.email || "",
-        inquiryType: "whatsapp",
-        productName: formData.product || "Custom Quote",
-        preferredColour: formData.material,
-        quantity: Number(formData.quantity) || 1,
-        referenceImage: fullImageUrl,
-        message: `Quote Modal WhatsApp Click:\n• Name: ${formData.name || "Customer"}\n• Phone: ${formData.phone || "Not provided"}\n• Email: ${formData.email || "Not provided"}\n• Product: ${formData.product || "Custom Quote"}\n• Type: ${formData.inquiryType}\n• Material: ${formData.material}\n• Quantity: ${formData.quantity}\n• Message: ${formData.message || "Requested direct WhatsApp quote"}${fullImageUrl ? `\n• Reference Image: ${fullImageUrl}` : ""}`,
-      });
-    } catch (e) {
-      console.warn("Could not auto-log quote WhatsApp inquiry:", e);
-    }
-
     window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+  };
+
+  const handleWhatsAppDirect = async (skipSave = false) => {
+    if (!skipSave) {
+      if (!validateContactFields()) return;
+      await handleSaveInquiry(true);
+    }
+    openWhatsAppWindow();
     onClose();
   };
 
@@ -163,7 +234,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
               Thank you for sharing your requirements. Our 3D printing engineering team will review your specifications and get in touch within 2-4 hours.
             </p>
             <div className="responsive-cta-group" style={{ justifyContent: "center" }}>
-              <button onClick={handleWhatsAppDirect} className="btn-primary-gradient" style={{ background: "#25d366" }}>
+              <button onClick={() => handleWhatsAppDirect(true)} className="btn-primary-gradient" style={{ background: "#25d366" }}>
                 <WhatsAppIcon size={18} /> Chat Directly on WhatsApp
               </button>
               <button onClick={onClose} className="btn-secondary-outline">Close</button>
@@ -172,10 +243,16 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
         ) : (
           <div>
             <div style={{ marginBottom: "20px" }}>
-              <span className="hero-badge">FAST ESTIMATE & SLICING</span>
-              <h2 style={{ fontSize: "1.65rem", fontWeight: 700, color: "#071328", margin: "4px 0 8px" }}>Get a Custom 3D Quote</h2>
+              <span className="hero-badge">
+                {whatsappMode ? "WHATSAPP INQUIRY • CUSTOMER DETAILS" : "FAST ESTIMATE & SLICING"}
+              </span>
+              <h2 style={{ fontSize: "1.65rem", fontWeight: 700, color: "#071328", margin: "4px 0 8px" }}>
+                {whatsappMode ? "Enter Your Details for WhatsApp Inquiry" : "Get a Custom 3D Quote"}
+              </h2>
               <p style={{ color: "#64748b", fontSize: "0.9rem", margin: 0 }}>
-                Upload or describe your model requirements. We will analyze volume, material and deliver a transparent estimate.
+                {whatsappMode
+                  ? "Please enter your name, mobile number, and email address before continuing to WhatsApp so our team can contact you directly."
+                  : "Upload or describe your model requirements. We will analyze volume, material and deliver a transparent estimate."}
               </p>
             </div>
 
@@ -215,7 +292,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
             )}
 
             <form onSubmit={handleSubmit}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+              <div className="quote-form-grid">
                 <div>
                   <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#334155", marginBottom: "4px" }}>Your Name *</label>
                   <input
@@ -235,12 +312,12 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#334155", marginBottom: "4px" }}>Phone / WhatsApp *</label>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#334155", marginBottom: "4px" }}>Mobile / WhatsApp No *</label>
                   <input
                     type="tel"
                     name="phone"
                     required
-                    placeholder="+91 88669 61005"
+                    placeholder="+91 98765 43210"
                     value={formData.phone}
                     onChange={handleChange}
                     style={{
@@ -254,12 +331,13 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+              <div className="quote-form-grid">
                 <div>
-                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#334155", marginBottom: "4px" }}>Email Address</label>
+                  <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#334155", marginBottom: "4px" }}>Email Address *</label>
                   <input
                     type="email"
                     name="email"
+                    required
                     placeholder="you@example.com"
                     value={formData.email}
                     onChange={handleChange}
@@ -287,6 +365,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                       background: "#ffffff",
                     }}
                   >
+                    <option value="whatsapp">WhatsApp Inquiry</option>
                     <option value="custom">Custom 3D Printing</option>
                     <option value="product">Product Inquire / Bulk</option>
                     <option value="service">CAD Modeling & Design</option>
@@ -295,7 +374,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+              <div className="quote-form-grid">
                 <div>
                   <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: "#334155", marginBottom: "4px" }}>Preferred Material</label>
                   <select
@@ -356,26 +435,59 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
               </div>
 
               <div className="responsive-cta-group">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn-primary-gradient"
-                  style={{ flex: 1, padding: "12px 20px" }}
-                >
-                  <Send size={18} /> {loading ? "Submitting..." : "Submit Quote Request"}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleWhatsAppDirect}
-                  className="btn-primary-gradient"
-                  style={{
-                    background: "#25d366",
-                    padding: "12px 20px",
-                    boxShadow: "0 4px 14px rgba(37, 211, 102, 0.3)",
-                  }}
-                >
-                  <WhatsAppIcon size={18} /> WhatsApp
-                </button>
+                {whatsappMode ? (
+                  <>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="btn-primary-gradient"
+                      style={{
+                        flex: 1,
+                        background: "#25d366",
+                        padding: "12px 20px",
+                        boxShadow: "0 4px 14px rgba(37, 211, 102, 0.3)",
+                      }}
+                    >
+                      <WhatsAppIcon size={18} /> {loading ? "Opening WhatsApp..." : "Continue to WhatsApp"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={async () => {
+                        const ok = await handleSaveInquiry(false);
+                        if (ok) setSubmitted(true);
+                      }}
+                      className="btn-secondary-outline"
+                      style={{ padding: "12px 18px" }}
+                    >
+                      <Send size={16} /> Submit Only
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="btn-primary-gradient"
+                      style={{ flex: 1, padding: "12px 20px" }}
+                    >
+                      <Send size={18} /> {loading ? "Submitting..." : "Submit Quote Request"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleWhatsAppDirect(false)}
+                      className="btn-primary-gradient"
+                      style={{
+                        background: "#25d366",
+                        padding: "12px 20px",
+                        boxShadow: "0 4px 14px rgba(37, 211, 102, 0.3)",
+                      }}
+                    >
+                      <WhatsAppIcon size={18} /> WhatsApp
+                    </button>
+                  </>
+                )}
               </div>
             </form>
           </div>

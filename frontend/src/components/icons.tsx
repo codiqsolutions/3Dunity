@@ -108,6 +108,12 @@ export const Star: React.FC<IconProps> = ({ size = 16, color = "currentColor", c
   </svg>
 );
 
+export const ChevronLeft: React.FC<IconProps> = ({ size = 18, color = "currentColor", className = "", ...props }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+    <path d="m15 18-6-6 6-6"/>
+  </svg>
+);
+
 export const ChevronRight: React.FC<IconProps> = ({ size = 18, color = "currentColor", className = "", ...props }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
     <path d="m9 18 6-6-6-6"/>

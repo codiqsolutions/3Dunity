@@ -54,12 +54,21 @@ export const AdminDashboard: React.FC = () => {
     { label: "New Alerts", value: statsData.newInquiries.toString(), icon: <Sliders size={22} />, color: "#7c3aed", bg: "#ede9fe" },
   ];
 
+  const getWhatsAppReplyUrl = (inq: RecentInquiry) => {
+    const rawDigits = inq.phone ? inq.phone.replace(/[^0-9]/g, "") : "";
+    const formattedPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
+    if (formattedPhone.length >= 10) {
+      return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(`Hello ${inq.name}! Following up regarding your 3D Unity inquiry.`)}`;
+    }
+    return "https://web.whatsapp.com";
+  };
+
   return (
     <div>
       {/* Title & Quick Add */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "28px" }}>
+      <div className="admin-page-header">
         <div>
-          <h1 style={{ fontSize: "1.8rem", fontWeight: 800, color: "#071328", marginBottom: "4px" }}>
+          <h1 className="admin-page-title">
             Dashboard Overview
           </h1>
           <p style={{ color: "#64748b", fontSize: "0.9rem", margin: 0 }}>
@@ -67,17 +76,17 @@ export const AdminDashboard: React.FC = () => {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: "12px" }}>
-          <Link to="/admin/products/add" className="btn-primary-gradient" style={{ padding: "10px 20px" }}>
+        <div className="btn-mobile-full" style={{ display: "flex", gap: "12px" }}>
+          <Link to="/admin/products/add" className="btn-primary-gradient btn-mobile-full" style={{ padding: "10px 20px" }}>
             <Plus size={16} /> Add Product
           </Link>
         </div>
       </div>
 
       {/* 4 Stat Cards */}
-      <div className="row g-4" style={{ marginBottom: "32px" }}>
+      <div className="row g-3 g-md-4" style={{ marginBottom: "28px" }}>
         {stats.map((st, i) => (
-          <div key={i} className="col-sm-6 col-xl-3">
+          <div key={i} className="col-12 col-sm-6 col-xl-3">
             <div style={{
               background: "#ffffff",
               borderRadius: "18px",
@@ -116,14 +125,8 @@ export const AdminDashboard: React.FC = () => {
       {/* Main Grid: Recent Inquiries */}
       <div className="row g-4">
         <div className="col-12">
-          <div style={{
-            background: "#ffffff",
-            borderRadius: "20px",
-            border: "1px solid #edf2f7",
-            padding: "24px",
-            boxShadow: "var(--card-shadow)",
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+          <div className="admin-card">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "20px" }}>
               <h3 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#071328", margin: 0 }}>
                 Recent Customer Inquiries
               </h3>
@@ -133,78 +136,133 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             {loading ? (
-              <div style={{ textAlign: "center", padding: "40px", color: "#64748b" }}>
+              <div style={{ textAlign: "center", padding: "40px 16px", color: "#64748b" }}>
                 Loading live inquiries...
               </div>
             ) : statsData.recentInquiries.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "40px", color: "#64748b" }}>
+              <div style={{ textAlign: "center", padding: "40px 16px", color: "#64748b" }}>
                 No inquiries recorded in database yet.
               </div>
             ) : (
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem" }}>
-                  <thead>
-                    <tr style={{ borderBottom: "1.5px solid #edf2f7", color: "#64748b", textAlign: "left" }}>
-                      <th style={{ padding: "10px 12px" }}>Client</th>
-                      <th style={{ padding: "10px 12px" }}>Requirement</th>
-                      <th style={{ padding: "10px 12px" }}>Status</th>
-                      <th style={{ padding: "10px 12px" }}>Date</th>
-                      <th style={{ padding: "10px 12px" }}>Quick WhatsApp</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {statsData.recentInquiries.map((inq) => (
-                      <tr key={inq._id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                        <td style={{ padding: "14px 12px" }}>
-                          <div style={{ fontWeight: 700, color: "#0f172a" }}>{inq.name}</div>
-                          <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{inq.phone}</div>
-                        </td>
-                        <td style={{ padding: "14px 12px" }}>
-                          <div style={{ fontWeight: 600, color: "#334155" }}>{inq.productName || "Custom Inquiry"}</div>
-                          <span style={{ fontSize: "0.75rem", color: "#0084ff" }}>{inq.inquiryType || "General"}</span>
-                        </td>
-                        <td style={{ padding: "14px 12px" }}>
-                          <span style={{
-                            padding: "4px 10px",
-                            borderRadius: "9999px",
-                            fontSize: "0.75rem",
+              <>
+                {/* Mobile Card View (<768px) */}
+                <div className="d-md-none" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {statsData.recentInquiries.map((inq) => (
+                    <div key={inq._id} style={{ padding: "14px", borderRadius: "14px", border: "1px solid #edf2f7", background: "#f8fafc" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px", marginBottom: "8px" }}>
+                        <div>
+                          <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.95rem" }}>{inq.name}</div>
+                          <div style={{ fontSize: "0.8rem", color: "#64748b" }}>{inq.phone}</div>
+                        </div>
+                        <span style={{
+                          padding: "4px 10px",
+                          borderRadius: "9999px",
+                          fontSize: "0.72rem",
+                          fontWeight: 700,
+                          textTransform: "capitalize",
+                          background: inq.status === "new" ? "#fee2e2" : inq.status === "in-progress" ? "#fef3c7" : inq.status === "completed" ? "#dcfce7" : "#e0f2fe",
+                          color: inq.status === "new" ? "#dc2626" : inq.status === "in-progress" ? "#d97706" : inq.status === "completed" ? "#16a34a" : "#0284c7",
+                        }}>
+                          {inq.status}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "#334155", marginBottom: "4px" }}>
+                        {inq.productName || "Custom Inquiry"}
+                        <span style={{ marginLeft: "8px", fontSize: "0.75rem", color: "#0084ff" }}>({inq.inquiryType || "General"})</span>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginTop: "10px" }}>
+                        <span style={{ color: "#64748b", fontSize: "0.78rem" }}>{new Date(inq.createdAt).toLocaleDateString()}</span>
+                        <a
+                          href={getWhatsAppReplyUrl(inq)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "6px",
+                            background: "#dcfce7",
+                            color: "#16a34a",
+                            padding: "8px 14px",
+                            borderRadius: "8px",
+                            fontSize: "0.82rem",
                             fontWeight: 700,
-                            textTransform: "capitalize",
-                            background: inq.status === "new" ? "#fee2e2" : inq.status === "in-progress" ? "#fef3c7" : inq.status === "completed" ? "#dcfce7" : "#e0f2fe",
-                            color: inq.status === "new" ? "#dc2626" : inq.status === "in-progress" ? "#d97706" : inq.status === "completed" ? "#16a34a" : "#0284c7",
-                          }}>
-                            {inq.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: "14px 12px", color: "#64748b", fontSize: "0.82rem" }}>
-                          {new Date(inq.createdAt).toLocaleDateString()}
-                        </td>
-                        <td style={{ padding: "14px 12px" }}>
-                          <a
-                            href={`https://wa.me/${inq.phone.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(`Hello ${inq.name}! Following up regarding your 3D Unity inquiry.`)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "6px",
-                              background: "#dcfce7",
-                              color: "#16a34a",
-                              padding: "6px 12px",
-                              borderRadius: "8px",
-                              fontSize: "0.8rem",
-                              fontWeight: 700,
-                              textDecoration: "none",
-                            }}
-                          >
-                            <WhatsAppIcon size={14} /> Reply
-                          </a>
-                        </td>
+                            textDecoration: "none",
+                          }}
+                        >
+                          <WhatsAppIcon size={14} /> Reply
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop & Tablet Table View (>=768px) */}
+                <div className="d-none d-md-block" style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem", minWidth: "560px" }}>
+                    <thead>
+                      <tr style={{ borderBottom: "1.5px solid #edf2f7", color: "#64748b", textAlign: "left" }}>
+                        <th style={{ padding: "10px 12px" }}>Client</th>
+                        <th style={{ padding: "10px 12px" }}>Requirement</th>
+                        <th style={{ padding: "10px 12px" }}>Status</th>
+                        <th style={{ padding: "10px 12px" }}>Date</th>
+                        <th style={{ padding: "10px 12px" }}>Quick WhatsApp</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {statsData.recentInquiries.map((inq) => (
+                        <tr key={inq._id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                          <td style={{ padding: "14px 12px" }}>
+                            <div style={{ fontWeight: 700, color: "#0f172a" }}>{inq.name}</div>
+                            <div style={{ fontSize: "0.78rem", color: "#64748b" }}>{inq.phone}</div>
+                          </td>
+                          <td style={{ padding: "14px 12px" }}>
+                            <div style={{ fontWeight: 600, color: "#334155" }}>{inq.productName || "Custom Inquiry"}</div>
+                            <span style={{ fontSize: "0.75rem", color: "#0084ff" }}>{inq.inquiryType || "General"}</span>
+                          </td>
+                          <td style={{ padding: "14px 12px" }}>
+                            <span style={{
+                              padding: "4px 10px",
+                              borderRadius: "9999px",
+                              fontSize: "0.75rem",
+                              fontWeight: 700,
+                              textTransform: "capitalize",
+                              background: inq.status === "new" ? "#fee2e2" : inq.status === "in-progress" ? "#fef3c7" : inq.status === "completed" ? "#dcfce7" : "#e0f2fe",
+                              color: inq.status === "new" ? "#dc2626" : inq.status === "in-progress" ? "#d97706" : inq.status === "completed" ? "#16a34a" : "#0284c7",
+                            }}>
+                              {inq.status}
+                            </span>
+                          </td>
+                          <td style={{ padding: "14px 12px", color: "#64748b", fontSize: "0.82rem" }}>
+                            {new Date(inq.createdAt).toLocaleDateString()}
+                          </td>
+                          <td style={{ padding: "14px 12px" }}>
+                            <a
+                              href={getWhatsAppReplyUrl(inq)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                background: "#dcfce7",
+                                color: "#16a34a",
+                                padding: "6px 12px",
+                                borderRadius: "8px",
+                                fontSize: "0.8rem",
+                                fontWeight: 700,
+                                textDecoration: "none",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              <WhatsAppIcon size={14} /> Reply
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </div>

@@ -5,15 +5,32 @@ import { inquiriesAPI } from "../services/api";
 interface WhatsAppButtonProps {
   message?: string;
   phoneNumber?: string;
+  onOpenWhatsApp?: () => void;
 }
 
 export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   message = "Hello 3D Unity! I am interested in your 3D printing products and custom services.",
-  phoneNumber = "8866961005",
+  phoneNumber = import.meta.env.VITE_WHATSAPP_NUMBER || "8128355328",
+  onOpenWhatsApp,
 }) => {
   const cleanNumber = phoneNumber.replace(/[^0-9]/g, "");
   const formattedNumber = cleanNumber.startsWith("91") ? cleanNumber : `91${cleanNumber}`;
   const whatsappUrl = `https://wa.me/${formattedNumber}?text=${encodeURIComponent(message)}`;
+
+  if (onOpenWhatsApp) {
+    return (
+      <button
+        type="button"
+        className="floating-whatsapp"
+        style={{ border: "none" }}
+        title="Chat with 3D Unity on WhatsApp"
+        aria-label="WhatsApp Chat"
+        onClick={onOpenWhatsApp}
+      >
+        <WhatsAppIcon size={28} />
+      </button>
+    );
+  }
 
   const handleClick = () => {
     try {
