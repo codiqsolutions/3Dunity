@@ -12,8 +12,6 @@ import {
 } from "../components/icons";
 import { productsAPI } from "../services/api";
 import { SEO } from "../components/SEO";
-
-import { PRODUCTS } from "../data/mockData";
 import type { QuoteModalOptions } from "../components/Layout";
 
 interface ProductDoc {

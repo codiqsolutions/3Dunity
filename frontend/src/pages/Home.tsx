@@ -1,4 +1,3 @@
-import React, { useState, useEffect } from "react";
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import {
@@ -40,6 +39,7 @@ interface HomeCategory {
   name: string;
   slug: string;
   icon?: string;
+  description?: string;
 }
 
 export const Home: React.FC = () => {
@@ -91,8 +91,6 @@ export const Home: React.FC = () => {
           : "3D Creation",
     }));
 
-  const getCategoryIcon = (iconName?: string) => {
-
   const sliderTrackRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
@@ -108,7 +106,7 @@ export const Home: React.FC = () => {
     updateSliderButtons();
     window.addEventListener("resize", updateSliderButtons);
     return () => window.removeEventListener("resize", updateSliderButtons);
-  }, []);
+  }, [categories]);
 
   const slideCollection = (direction: "prev" | "next") => {
     const el = sliderTrackRef.current;
@@ -120,10 +118,7 @@ export const Home: React.FC = () => {
     });
   };
 
-  const featuredProducts = PRODUCTS.slice(0, 5);
-  const galleryPreview = GALLERY_ITEMS.slice(0, 6);
-
-  const getCategoryIcon = (iconName: string) => {
+  const getCategoryIcon = (iconName?: string) => {
     switch (iconName) {
       case "Grid": return <Grid size={22} />;
       case "Box": return <Box size={22} />;
@@ -243,21 +238,6 @@ export const Home: React.FC = () => {
             </Link>
           </div>
 
-          <div className="row g-3 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-7">
-            {categories.slice(0, 7).map((cat) => (
-              <div key={cat._id} className="col">
-                <Link
-                  to={`/products?category=${cat.slug}`}
-                  className={`category-pill-card ${activeCategory === cat.slug ? "active" : ""}`}
-                  onClick={() => setActiveCategory(cat.slug)}
-                >
-                  <div className="category-icon-box">
-                    {getCategoryIcon(cat.icon)}
-                  </div>
-                  <h4 className="category-name">{cat.name}</h4>
-                </Link>
-              </div>
-            ))}
           <div className="collection-slider-wrapper">
             <button
               type="button"
@@ -275,18 +255,31 @@ export const Home: React.FC = () => {
               onScroll={updateSliderButtons}
               className="collection-slider-track"
             >
-              {CATEGORIES.map((cat) => (
-                <div key={cat.id} className="collection-slide-item">
+              <div className="collection-slide-item">
+                <Link
+                  to="/products"
+                  className={`category-pill-card ${activeCategory === "all" ? "active" : ""}`}
+                  onClick={() => setActiveCategory("all")}
+                >
+                  <div className="category-icon-box">
+                    {getCategoryIcon("Grid")}
+                  </div>
+                  <h4 className="category-name">All Products</h4>
+                  <p className="collection-slide-desc">Explore our complete 3D printed catalog.</p>
+                </Link>
+              </div>
+              {categories.map((cat) => (
+                <div key={cat._id} className="collection-slide-item">
                   <Link
-                    to={cat.slug === "all" ? "/products" : `/products?category=${cat.slug}`}
+                    to={`/products?category=${cat.slug}`}
                     className={`category-pill-card ${activeCategory === cat.slug ? "active" : ""}`}
                     onClick={() => setActiveCategory(cat.slug)}
                   >
                     <div className="category-icon-box">
-                      {getCategoryIcon(cat.iconName)}
+                      {getCategoryIcon(cat.icon)}
                     </div>
                     <h4 className="category-name">{cat.name}</h4>
-                    <p className="collection-slide-desc">{cat.description}</p>
+                    {cat.description && <p className="collection-slide-desc">{cat.description}</p>}
                   </Link>
                 </div>
               ))}
