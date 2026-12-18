@@ -41,15 +41,13 @@ const mapProductsToGallery = (productsList: any[]): GalleryDoc[] => {
       Array.isArray(p.images) && p.images.length > 0
         ? p.images
         : ["/products/banana-bowl.png"];
-    imgs.forEach((img: string, idx: number) => {
-      mapped.push({
-        id: `${p._id || p.slug}-${idx}`,
-        title: p.name + (imgs.length > 1 ? ` (Angle ${idx + 1})` : ""),
-        slug: p.slug,
-        category: catName,
-        image: img,
-        description: p.shortDescription || p.description,
-      });
+    mapped.push({
+      id: `${p._id || p.slug}`,
+      title: p.name,
+      slug: p.slug,
+      category: catName,
+      image: imgs[0],
+      description: p.shortDescription || p.description,
     });
   });
   return mapped;
